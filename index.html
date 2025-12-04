@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pitfall Deutsch – Wörter</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #000;
+      color: #000;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    #hud {
+      position: fixed;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    #hud span {
+      min-width: 70px;
+      text-align: center;
+    }
+
+    #word-box {
+      position: fixed;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.95);
+      font-size: 18px;
+      z-index: 10;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    #word-missing {
+      font-weight: bold;
+      font-size: 20px;
+    }
+
+    #message {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      font-size: 12px;
+      z-index: 10;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    #overlay-start,
+    #overlay-gameover {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 20;
+      color: #fff;
+    }
+
+    #overlay-gameover {
+      display: none;
+    }
+
+    #overlay-start h1,
+    #overlay-gameover h1 {
+      margin-bottom: 16px;
+      font-size: 24px;
+      text-align: center;
+    }
+
+    #overlay-start p,
+    #overlay-gameover p {
+      margin: 4px 0 12px;
+      font-size: 14px;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .char-buttons {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .grade-buttons {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .char-btn,
+    .grade-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .char-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .btn-boy {
+      background: #1976d2;
+      color: #fff;
+    }
+    .btn-girl {
+      background: #d81b60;
+      color: #fff;
+    }
+
+    .grade-btn {
+      background: #ffffff;
+      color: #000;
+    }
+
+    .char-btn.selected,
+    .grade-btn.selected {
+      box-shadow: 0 0 0 2px #ffeb3b;
+    }
+
+    #btn-start {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      margin-bottom: 8px;
+      background: #4caf50;
+      color: #fff;
+    }
+
+    #overlay-start button:hover,
+    #overlay-gameover button:hover {
+      opacity: 0.9;
+    }
+
+    #overlay-start .small {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-top: 4px;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    #overlay-gameover .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    #initials {
+      width: 90px;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 4px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-left: 6px;
+    }
+
+    #save-feedback {
+      font-size: 12px;
+      margin-top: 4px;
+      min-height: 16px;
+    }
+
+    #btn-save,
+    #btn-newgame,
+    #btn-close {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    #btn-save {
+      background: #4caf50;
+      color: #fff;
+    }
+
+    #btn-newgame {
+      background: #2196f3;
+      color: #fff;
+    }
+
+    #btn-close {
+      background: #9e9e9e;
+      color: #fff;
+    }
+
+    #btn-pause {
+      position: fixed;
+      top: 8px;
+      right: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 12px;
+      z-index: 11;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    #leaderboard {
+      position: fixed;
+      right: 10px;
+      top: 70px;
+      width: 200px;
+      max-height: 60vh;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      overflow-y: auto;
+      z-index: 9;
+      border: 1px solid #ccc;
+    }
+
+    #leaderboard h3 {
+      margin: 0 0 6px 0;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    #leaderboard ol {
+      padding-left: 18px;
+      margin: 0;
+    }
+
+    #leaderboard li {
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <span>Punkte: <strong id="score">0</strong></span>
+    <span>Treffer: <strong id="hits">0</strong></span>
+    <span>Level: <strong id="level">1</strong></span>
+    <span>Leben: <strong id="lives">3</strong></span>
+  </div>
+
+  <div id="word-box">
+    Welches Wort ist richtig? <span id="word-missing"></span>
+  </div>
+
+  <div id="message">
+    Pfeiltasten ← → zum Laufen, ↑ oder Wisch nach oben zum Springen • Springe auf das richtige Wort!
+  </div>
+
+  <button id="btn-pause">Pause</button>
+
+  <div id="leaderboard">
+    <h3>Top 20 – Bestenliste</h3>
+    <ol id="leaderboard-list"></ol>
+  </div>
+
+  <!-- Start-Overlay -->
+  <div id="overlay-start">
+    <h1>Pitfall Deutsch</h1>
+    <p>Wähle deine Figur und deine Klasse!</p>
+
+    <div class="char-buttons">
+      <button class="char-btn btn-boy" data-char="boy">
+        <span class="char-icon" style="background:#2196f3;"></span>
+        Junge (Hose)
+      </button>
+      <button class="char-btn btn-girl" data-char="girl">
+        <span class="char-icon" style="background:#e91e63;"></span>
+        Mädchen (Rock)
+      </button>
+    </div>
+
+    <div class="grade-buttons">
+      <button class="grade-btn" data-grade="1">1. Klasse</button>
+      <button class="grade-btn" data-grade="2">2. Klasse</button>
+      <button class="grade-btn" data-grade="3">3. Klasse</button>
+      <button class="grade-btn" data-grade="4">4. Klasse</button>
+    </div>
+
+    <button id="btn-start">Spiel starten</button>
+    <p class="small">
+      Mit den Pfeiltasten laufen und springen – oder mit dem Finger nach links/rechts ziehen zum Laufen und nach oben wischen zum Springen. Nach unten wischen verkürzt den Sprung.
+    </p>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div id="overlay-gameover">
+    <h1>Spiel vorbei!</h1>
+    <p id="final-score-text"></p>
+    <p>
+      Name (1–6 Buchstaben):
+      <input id="initials" maxlength="6" />
+    </p>
+    <div class="controls">
+      <button id="btn-save">Speichern</button>
+      <button id="btn-newgame">Neues Spiel</button>
+      <button id="btn-close">Schließen</button>
+    </div>
+    <div id="save-feedback"></div>
+  </div>
+
+  <canvas id="game"></canvas>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    const scoreEl = document.getElementById("score");
+    const hitsEl = document.getElementById("hits");
+    const levelEl = document.getElementById("level");
+    const livesEl = document.getElementById("lives");
+    const wordMissingEl = document.getElementById("word-missing");
+
+    const overlayStart = document.getElementById("overlay-start");
+    const overlayGameover = document.getElementById("overlay-gameover");
+    const finalScoreText = document.getElementById("final-score-text");
+    const initialsInput = document.getElementById("initials");
+    const btnSave = document.getElementById("btn-save");
+    const btnNewGame = document.getElementById("btn-newgame");
+    const btnClose = document.getElementById("btn-close");
+    const btnPause = document.getElementById("btn-pause");
+    const btnStart = document.getElementById("btn-start");
+    const leaderboardList = document.getElementById("leaderboard-list");
+
+    const charButtons = document.querySelectorAll(".char-btn");
+    const gradeButtons = document.querySelectorAll(".grade-btn");
+
+    let characterType = "boy";
+    let selectedGrade = 1;
+    let hasSelectedChar = false;
+    let hasSelectedGrade = false;
+
+    charButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        charButtons.forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        characterType = btn.dataset.char === "girl" ? "girl" : "boy";
+        hasSelectedChar = true;
+      });
+    });
+
+    gradeButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        gradeButtons.forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedGrade = parseInt(btn.dataset.grade, 10) || 1;
+        hasSelectedGrade = true;
+      });
+    });
+
+    btnStart.addEventListener("click", () => {
+      if (!hasSelectedChar) characterType = "boy";
+      if (!hasSelectedGrade) selectedGrade = 1;
+      overlayStart.style.display = "none";
+      startGame();
+    });
+
+    // 20 palavras + variações por Klasse
+    const gradeQuestions = {
+      1: [
+        { correct: "Haus", wrong: ["Huas", "Hauss"] },
+        { correct: "Tisch", wrong: ["Tish", "Tisvh"] },
+        { correct: "Ball", wrong: ["Bal", "Baal"] },
+        { correct: "Maus", wrong: ["Muas", "Muasz"] },
+        { correct: "Buch", wrong: ["Buc", "Buchh"] },
+        { correct: "Hund", wrong: ["Hunt", "Hudn"] },
+        { correct: "Oma", wrong: ["Omaa", "Oam"] },
+        { correct: "Opa", wrong: ["Oppa", "Opae"] },
+        { correct: "Auto", wrong: ["Ato", "Autu"] },
+        { correct: "Baum", wrong: ["Bam", "Bauhm"] },
+        { correct: "Hand", wrong: ["Hant", "Hnad"] },
+        { correct: "Milch", wrong: ["Milsh", "Milc"] },
+        { correct: "Brot", wrong: ["Brod", "Brrot"] },
+        { correct: "Bett", wrong: ["Bet", "Bettl"] },
+        { correct: "Kind", wrong: ["Kint", "Knid"] },
+        { correct: "Zug", wrong: ["Zgu", "Zugg"] },
+        { correct: "Fisch", wrong: ["Fich", "Fisc"] },
+        { correct: "Katze", wrong: ["Kaze", "Katse"] },
+        { correct: "Sonne", wrong: ["Sonnee", "Sone"] },
+        { correct: "Tür", wrong: ["Tur", "Tühr"] },
+      ],
+      2: [
+        { correct: "Schule", wrong: ["Schuhle", "Schulle"] },
+        { correct: "Lehrer", wrong: ["Leher", "Lerer"] },
+        { correct: "Tasche", wrong: ["Tasce", "Tacshe"] },
+        { correct: "Fenster", wrong: ["Fensder", "Fenstar"] },
+        { correct: "Stuhl", wrong: ["Stul", "Stuuhl"] },
+        { correct: "Blume", wrong: ["Blumme", "Blom"] },
+        { correct: "Lampe", wrong: ["Lampfe", "Lape"] },
+        { correct: "Küche", wrong: ["Küce", "Küsche"] },
+        { correct: "Teller", wrong: ["Teler", "Tellar"] },
+        { correct: "Glas", wrong: ["Glaas", "Gals"] },
+        { correct: "Schrank", wrong: ["Schranck", "Schrnank"] },
+        { correct: "Straße", wrong: ["Strase", "Straßee"] },
+        { correct: "Freund", wrong: ["Fraund", "Freunt"] },
+        { correct: "Garten", wrong: ["Gartem", "Gerten"] },
+        { correct: "Mutter", wrong: ["Muter", "Mütter"] },
+        { correct: "Vater", wrong: ["Vaater", "Vatr"] },
+        { correct: "Apfelbaum", wrong: ["Apffelbaum", "Apfelbaun"] },
+        { correct: "Zimmer", wrong: ["Zimer", "Zimma"] },
+        { correct: "Junge", wrong: ["Jungee", "Jungeh"] },
+        { correct: "Mädchen", wrong: ["Mädchenn", "Mätchen"] },
+      ],
+      3: [
+        { correct: "Frühstück", wrong: ["Früstuck", "Frühstük"] },
+        { correct: "Flughafen", wrong: ["Flughaven", "Flughaffen"] },
+        { correct: "Geschichte", wrong: ["Geschihte", "Geschichteh"] },
+        { correct: "Bäckerei", wrong: ["Bäckkerei", "Bäckerey"] },
+        { correct: "Krankenhaus", wrong: ["Krankenhuas", "Krangkenhaus"] },
+        { correct: "Wirtschaft", wrong: ["Wirtschafft", "Wirschat"] },
+        { correct: "Bibliothek", wrong: ["Bibliohtek", "Bibliotheck"] },
+        { correct: "Spielplatz", wrong: ["Spielplaz", "Spilplatz"] },
+        { correct: "Erdkunde", wrong: ["Erkunde", "Erdkünde"] },
+        { correct: "Mathematik", wrong: ["Mathemattik", "Mathemattic"] },
+        { correct: "Zeichnung", wrong: ["Zeichnug", "Zechnung"] },
+        { correct: "Hausaufgabe", wrong: ["Hausaufgaba", "Hausaufgabee"] },
+        { correct: "Computer", wrong: ["Computter", "Compuuter"] },
+        { correct: "Kalender", wrong: ["Kalndar", "Kalendre"] },
+        { correct: "Schmetterling", wrong: ["Schmetterlin", "Schmeterling"] },
+        { correct: "Regenbogen", wrong: ["Regebogen", "Regenbogn"] },
+        { correct: "Kopfhörer", wrong: ["Kopfhorer", "Kopfhörerh"] },
+        { correct: "Fußballplatz", wrong: ["Fussballplatz", "Fußballplaz"] },
+        { correct: "Geburtstag", wrong: ["Geburtztag", "Geburtstagg"] },
+        { correct: "Zeitung", wrong: ["Zeitug", "Zietung"] },
+      ],
+      4: [
+        { correct: "Umwelt", wrong: ["Umweld", "Ummwelt"] },
+        { correct: "Naturwissenschaft", wrong: ["Naturwissenschat", "Naturwissenschafft"] },
+        { correct: "Wasserfall", wrong: ["Wasserfal", "Wasserfahl"] },
+        { correct: "Erfahrung", wrong: ["Erfarung", "Erfharung"] },
+        { correct: "Bewegung", wrong: ["Bewgung", "Beweggung"] },
+        { correct: "Erklärung", wrong: ["Erklarung", "Erklärüng"] },
+        { correct: "Gemeinschaft", wrong: ["Gemeinschaf", "Gemeinshaft"] },
+        { correct: "Nachrichten", wrong: ["Nachrichte", "Nachrchten"] },
+        { correct: "Technologie", wrong: ["Technollogie", "Technolgie"] },
+        { correct: "Erfindung", wrong: ["Erfindunng", "Erfindug"] },
+        { correct: "Experiment", wrong: ["Experriment", "Experimment"] },
+        { correct: "Gesellschaft", wrong: ["Geselschaft", "Gesellschaf"] },
+        { correct: "Entdeckung", wrong: ["Entdeckkung", "Entdekung"] },
+        { correct: "Elektrizität", wrong: ["Elektrizitat", "Elecktrizität"] },
+        { correct: "Klassenzimmer", wrong: ["Klassenimmer", "Klassenzimer"] },
+        { correct: "Bundesland", wrong: ["Bundeslnd", "Bundeslannd"] },
+        { correct: "Bevölkerung", wrong: ["Bevölkung", "Bevolkerung"] },
+        { correct: "Geschwindigkeit", wrong: ["Geschwindkeit", "Geschwindigkait"] },
+        { correct: "Temperatur", wrong: ["Temparatur", "Temperattur"] },
+        { correct: "Konzentration", wrong: ["Konzentraton", "Konzentratiom"] },
+      ],
+    };
+
+    function getCurrentQuestionList() {
+      return gradeQuestions[selectedGrade] || gradeQuestions[1];
+    }
+
+    // Estado do jogo
+    let score = 0;
+    let hits = 0;
+    let level = 1;
+    let lives = 3;
+
+    let currentQuestion = null;
+    let blocks = [];
+
+    const blockColors = ["#ffeb3b", "#42a5f5", "#ef5350"];
+
+    const groundYFactor = 0.8;
+    let cameraX = 0;
+
+    const player = {
+      worldX: 0,
+      y: 0,
+      width: 30,
+      height: 60,
+      vx: 0,
+      vy: 0,
+      onGround: false,
+      facing: 1,
+      walkTime: 0,
+    };
+
+    const keys = {
+      left: false,
+      right: false,
+      jump: false,
+    };
+
+    const gravity = 1900;
+    const jumpVelocity = -900;
+    const moveSpeed = 280;
+    const JUMP_SPEED_FACTOR = 1.5;
+
+    let lastTime = performance.now();
+    let running = false;
+    let paused = false;
+    let gameEnded = false;
+
+    // teclado
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "ArrowLeft") keys.left = true;
+      if (e.code === "ArrowRight") keys.right = true;
+      if (e.code === "ArrowUp" || e.code === "Space") {
+        if (!keys.jump) {
+          tryJump(null);
+        }
+        keys.jump = true;
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "ArrowLeft") keys.left = false;
+      if (e.code === "ArrowRight") keys.right = false;
+      if (e.code === "ArrowUp" || e.code === "Space") {
+        if (!player.onGround && player.vy < 0) {
+          player.vy *= 0.4;
+        }
+        keys.jump = false;
+      }
+    });
+
+    // TOUCH – agora só cancelamos o padrão quando o alvo é o canvas
+    const touchState = {
+      active: false,
+      startX: 0,
+      startY: 0,
+      jumped: false,
+    };
+
+    window.addEventListener(
+      "touchstart",
+      (e) => {
+        if (!running || gameEnded) return;
+        const t = e.touches[0];
+        touchState.active = true;
+        touchState.startX = t.clientX;
+        touchState.startY = t.clientY;
+        touchState.jumped = false;
+
+        if (e.target === canvas) {
+          e.preventDefault();
+        }
+      },
+      { passive: false }
+    );
+
+    window.addEventListener(
+      "touchmove",
+      (e) => {
+        if (!touchState.active || !running || gameEnded) return;
+        const t = e.touches[0];
+        const dx = t.clientX - touchState.startX;
+        const dy = t.clientY - touchState.startY;
+        const deadZone = 25;
+
+        if (dx > deadZone) {
+          keys.right = true;
+          keys.left = false;
+        } else if (dx < -deadZone) {
+          keys.left = true;
+          keys.right = false;
+        } else {
+          keys.left = false;
+          keys.right = false;
+        }
+
+        if (dy < -60 && !touchState.jumped) {
+          let dir = 0;
+          if (dx > deadZone) dir = 1;
+          else if (dx < -deadZone) dir = -1;
+          else dir = null;
+          tryJump(dir);
+          touchState.jumped = true;
+        }
+
+        if (!player.onGround && dy > 25 && player.vy < 0) {
+          player.vy *= 0.4;
+        }
+
+        if (e.target === canvas) {
+          e.preventDefault();
+        }
+      },
+      { passive: false }
+    );
+
+    window.addEventListener(
+      "touchend",
+      (e) => {
+        if (e.touches.length === 0) {
+          touchState.active = false;
+          touchState.jumped = false;
+          keys.left = false;
+          keys.right = false;
+        }
+
+        if (e.target === canvas) {
+          e.preventDefault();
+        }
+      },
+      { passive: false }
+    );
+
+    function tryJump(dir) {
+      if (!running || gameEnded || paused) return;
+      if (player.onGround) {
+        player.vy = jumpVelocity;
+        player.onGround = false;
+
+        let jumpDir = dir;
+        if (jumpDir === null || jumpDir === 0 || jumpDir === undefined) {
+          if (keys.left && !keys.right) jumpDir = -1;
+          else if (keys.right && !keys.left) jumpDir = 1;
+          else jumpDir = player.facing || 1;
+        }
+
+        player.vx = jumpDir * moveSpeed * JUMP_SPEED_FACTOR;
+        player.facing = jumpDir;
+      }
+    }
+
+    // Leaderboard
+    const SCORE_KEY = "pitfallDeutschScores";
+
+    function loadScores() {
+      try {
+        return JSON.parse(localStorage.getItem(SCORE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveScores(arr) {
+      try {
+        localStorage.setItem(SCORE_KEY, JSON.stringify(arr));
+      } catch (e) {
+        // em alguns modos privados, localStorage pode falhar – ignoramos silenciosamente
+      }
+    }
+
+    function updateLeaderboard() {
+      const scores = loadScores();
+      scores.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return (a.date || "").localeCompare(b.date || "");
+      });
+      const top20 = scores.slice(0, 20);
+
+      leaderboardList.innerHTML = "";
+      top20.forEach((entry, i) => {
+        const initials = (entry.initials || "---").toUpperCase();
+        const li = document.createElement("li");
+        li.textContent = `${i + 1}. ${initials} – ${entry.score}`;
+        leaderboardList.appendChild(li);
+      });
+    }
+
+    updateLeaderboard();
+
+    function updateHUD() {
+      scoreEl.textContent = score;
+      hitsEl.textContent = hits;
+      levelEl.textContent = level;
+      livesEl.textContent = lives;
+    }
+
+    function randomInt(max) {
+      return Math.floor(Math.random() * max);
+    }
+
+    // Gera pergunta: blocos em cima, palavra NÃO aparece em cima
+    function generateNewQuestion() {
+      const list = getCurrentQuestionList();
+      if (!list || list.length === 0) return;
+
+      const item = list[randomInt(list.length)];
+      currentQuestion = item;
+
+      // NÃO mostrar a palavra correta em cima
+      if (wordMissingEl) {
+        wordMissingEl.textContent = "";
+      }
+
+      const options = [item.correct, item.wrong[0], item.wrong[1]];
+
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = randomInt(i + 1);
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+
+      const groundY = canvas.height * groundYFactor;
+      const baseX = player.worldX + 400;
+      const gap = 260;
+      const blockHeight = 60;
+      const blockWidth = 160;
+
+      const blockY = groundY - 220; // blocos bem acima do boneco
+
+      blocks = options.map((w, idx) => ({
+        word: w,
+        isCorrect: w === item.correct,
+        worldX: baseX + idx * gap,
+        y: blockY,
+        width: blockWidth,
+        height: blockHeight,
+        color: blockColors[randomInt(blockColors.length)],
+      }));
+    }
+
+    function loseLife() {
+      lives--;
+      if (lives <= 0) {
+        lives = 0;
+        gameOver();
+      } else {
+        generateNewQuestion();
+      }
+      updateHUD();
+    }
+
+    function handleCorrect() {
+      score += 10;
+      hits += 1;
+      if (hits % 5 === 0) {
+        level += 1;
+      }
+      updateHUD();
+      generateNewQuestion();
+    }
+
+    function startGame() {
+      score = 0;
+      hits = 0;
+      level = 1;
+      lives = 3;
+      gameEnded = false;
+      paused = false;
+      running = true;
+      btnPause.textContent = "Pause";
+
+      const groundY = canvas.height * groundYFactor;
+      player.worldX = 0;
+      player.y = groundY - player.height;
+      player.vx = 0;
+      player.vy = 0;
+      player.onGround = true;
+      player.walkTime = 0;
+      player.facing = 1;
+
+      cameraX = player.worldX;
+
+      generateNewQuestion();
+      updateHUD();
+
+      lastTime = performance.now();
+      requestAnimationFrame(loop);
+    }
+
+    function gameOver() {
+      gameEnded = true;
+      running = false;
+      finalScoreText.textContent = `Dein Punktestand: ${score}`;
+      document.getElementById("save-feedback").textContent = "";
+      initialsInput.value = "";
+      overlayGameover.style.display = "flex";
+      initialsInput.focus();
+    }
+
+    btnNewGame.addEventListener("click", () => {
+      overlayGameover.style.display = "none";
+      startGame();
+    });
+
+    btnClose.addEventListener("click", () => {
+      overlayGameover.style.display = "none";
+    });
+
+    btnSave.addEventListener("click", () => {
+      const saveFeedback = document.getElementById("save-feedback");
+      const val = initialsInput.value.trim().toUpperCase();
+      if (val.length < 1 || val.length > 6) {
+        saveFeedback.textContent = "Bitte 1–6 Buchstaben eingeben.";
+        return;
+      }
+      const entry = {
+        initials: val,
+        score,
+        date: new Date().toISOString(),
+      };
+      const stored = loadScores();
+      stored.push(entry);
+      saveScores(stored);
+      saveFeedback.textContent = "Gespeichert!";
+      updateLeaderboard();
+    });
+
+    btnPause.addEventListener("click", () => {
+      if (!running && !paused) return;
+      paused = !paused;
+      if (paused) {
+        btnPause.textContent = "Weiter";
+      } else {
+        btnPause.textContent = "Pause";
+        lastTime = performance.now();
+        requestAnimationFrame(loop);
+      }
+    });
+
+    // Personagem
+    function drawPlayer(screenX) {
+      ctx.save();
+      ctx.translate(screenX, player.y);
+
+      const headColor = "#ffebc9";
+      const shirtColor = characterType === "girl" ? "#f06292" : "#42a5f5";
+      const pantsColor = "#37474f";
+      const skirtColor = "#ff4081";
+      const legColor = "#444";
+
+      const walkCycle = player.walkTime;
+      const legSwing = Math.sin(walkCycle * 12) * 8;
+      const legOffset = Math.sin(walkCycle * 12) * 4;
+
+      // cabeça
+      ctx.fillStyle = headColor;
+      ctx.beginPath();
+      ctx.arc(0, 10, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // tronco
+      ctx.fillStyle = shirtColor;
+      ctx.fillRect(-10, 20, 20, 20);
+
+      if (characterType === "girl") {
+        ctx.fillStyle = skirtColor;
+        ctx.beginPath();
+        ctx.moveTo(0, 40);        // ponta
+        ctx.lineTo(-16, 64);      // base esquerda
+        ctx.lineTo(16, 64);       // base direita
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#880e4f";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = legColor;
+        ctx.save();
+        ctx.translate(-5, 64);
+        ctx.rotate((10 + legSwing) * Math.PI / 180);
+        ctx.fillRect(-2, 0, 4, 18 + legOffset);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(5, 64);
+        ctx.rotate((-10 - legSwing) * Math.PI / 180);
+        ctx.fillRect(-2, 0, 4, 18 - legOffset);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = pantsColor;
+        ctx.save();
+        ctx.translate(-5, 40);
+        ctx.rotate((10 + legSwing) * Math.PI / 180);
+        ctx.fillRect(-3, 0, 6, 24 + legOffset);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(5, 40);
+        ctx.rotate((-10 - legSwing) * Math.PI / 180);
+        ctx.fillRect(-3, 0, 6, 24 - legOffset);
+        ctx.restore();
+      }
+
+      ctx.fillStyle = shirtColor;
+      ctx.fillRect(-14, 22, 4, 16);
+      ctx.fillRect(10, 22, 4, 16);
+
+      ctx.restore();
+    }
+
+    // Loop
+    function loop(timestamp) {
+      if (!running) return;
+
+      const dt = (timestamp - lastTime) / 1000;
+      lastTime = timestamp;
+
+      if (!paused) {
+        update(dt);
+      }
+      draw();
+
+      requestAnimationFrame(loop);
+    }
+
+    function update(dt) {
+      const groundY = canvas.height * groundYFactor;
+
+      if (player.onGround) {
+        let dir = 0;
+        if (keys.left) dir -= 1;
+        if (keys.right) dir += 1;
+        player.vx = dir * moveSpeed;
+        if (dir !== 0) {
+          player.facing = dir;
+        }
+      } else {
+        if (keys.left) player.vx -= moveSpeed * 0.5 * dt;
+        if (keys.right) player.vx += moveSpeed * 0.5 * dt;
+      }
+
+      player.worldX += player.vx * dt;
+
+      player.vy += gravity * dt;
+      player.y += player.vy * dt;
+
+      if (player.y + player.height >= groundY) {
+        player.y = groundY - player.height;
+        player.vy = 0;
+        player.onGround = true;
+      } else {
+        player.onGround = false;
+      }
+
+      if (player.onGround && Math.abs(player.vx) > 5) {
+        player.walkTime += dt;
+      } else {
+        player.walkTime = 0;
+      }
+
+      const targetCameraX = player.worldX;
+      cameraX += (targetCameraX - cameraX) * 0.15;
+
+      // colisão com blocos (em cima)
+      let correctTouched = false;
+      let anyCorrectExists = false;
+
+      for (let i = blocks.length - 1; i >= 0; i--) {
+        const b = blocks[i];
+
+        if (b.isCorrect) {
+          anyCorrectExists = true;
+        }
+
+        const playerLeft = player.worldX - player.width / 2;
+        const playerRight = player.worldX + player.width / 2;
+        const playerTop = player.y;
+        const playerBottom = player.y + player.height;
+
+        const blockLeft = b.worldX;
+        const blockRight = b.worldX + b.width;
+        const blockTop = b.y;
+        const blockBottom = b.y + b.height;
+
+        const overlap =
+          playerRight > blockLeft &&
+          playerLeft < blockRight &&
+          playerBottom > blockTop &&
+          playerTop < blockBottom;
+
+        if (overlap) {
+          if (b.isCorrect) {
+            correctTouched = true;
+            blocks.splice(i, 1);
+          } else {
+            blocks.splice(i, 1);
+            loseLife();
+            return;
+          }
+        }
+      }
+
+      if (correctTouched) {
+        handleCorrect();
+        return;
+      }
+
+      if (!anyCorrectExists && blocks.length === 0 && !gameEnded) {
+        loseLife();
+      }
+    }
+
+    // 2 cenários: floresta e cidade
+    function getSceneIndex(level) {
+      return ((level - 1) % 2) + 1;
+    }
+
+    function drawForestBackground(w, h, groundY) {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "#87ceeb");
+      g.addColorStop(0.6, "#b3e5fc");
+      g.addColorStop(1, "#4caf50");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      const sunX = w - 100;
+      const sunY = 100;
+      ctx.fillStyle = "#ffeb3b";
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 40, 0, Math.PI * 2);
+      ctx.fill();
+
+      const spacing = 200;
+      const parallaxFactor = 0.6;
+      const worldMin = cameraX - w;
+      const worldMax = cameraX + w * 2;
+
+      for (let x = Math.floor(worldMin / spacing) * spacing; x < worldMax; x += spacing) {
+        const screenX = (x - cameraX) * parallaxFactor + w / 2;
+        const trunkHeight = 60;
+        const trunkWidth = 16;
+
+        ctx.fillStyle = "#5d4037";
+        ctx.fillRect(
+          screenX - trunkWidth / 2,
+          groundY - trunkHeight,
+          trunkWidth,
+          trunkHeight
+        );
+
+        ctx.fillStyle = "#2e7d32";
+        ctx.beginPath();
+        ctx.arc(screenX, groundY - trunkHeight, 35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = "#3e2723";
+      ctx.fillRect(0, groundY, w, h - groundY);
+      ctx.fillStyle = "#2e7d32";
+      ctx.fillRect(0, groundY - 8, w, 8);
+    }
+
+    function drawCityBackground(w, h, groundY) {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "#90caf9");
+      g.addColorStop(0.7, "#e0e0e0");
+      g.addColorStop(1, "#b0bec5");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = "#ffe082";
+      ctx.beginPath();
+      ctx.arc(w - 80, 80, 35, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#424242";
+      ctx.fillRect(0, groundY, w, h - groundY);
+      ctx.strokeStyle = "#f5f5f5";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 10]);
+      ctx.beginPath();
+      ctx.moveTo(0, groundY + 20);
+      ctx.lineTo(w, groundY + 20);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const spacing = 260;
+      const parallaxFactor = 0.7;
+      const worldMin = cameraX - w;
+      const worldMax = cameraX + w * 2;
+      const labels = ["Supermarkt", "Schule", "Kirche"];
+
+      for (let x = Math.floor(worldMin / spacing) * spacing; x < worldMax; x += spacing) {
+        const idx = Math.abs(x / spacing) % labels.length;
+        const label = labels[idx];
+        const screenX = (x - cameraX) * parallaxFactor + w / 2;
+
+        const bWidth = 120;
+        const bHeight = 110;
+
+        ctx.fillStyle =
+          label === "Schule" ? "#ffcc80" : label === "Kirche" ? "#d1c4e9" : "#c5e1a5";
+
+        ctx.fillRect(
+          screenX - bWidth / 2,
+          groundY - bHeight - 10,
+          bWidth,
+          bHeight
+        );
+
+        if (label === "Kirche") {
+          ctx.fillStyle = "#5e35b1";
+          ctx.beginPath();
+          ctx.moveTo(screenX - bWidth / 2, groundY - bHeight - 10);
+          ctx.lineTo(screenX, groundY - bHeight - 40);
+          ctx.lineTo(screenX + bWidth / 2, groundY - bHeight - 10);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.fillStyle = "#000";
+        ctx.font = "12px system-ui";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, screenX, groundY - bHeight / 2 - 10);
+      }
+    }
+
+    function drawBackground() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const groundY = h * groundYFactor;
+      const scene = getSceneIndex(level);
+
+      if (scene === 1) {
+        drawForestBackground(w, h, groundY);
+      } else {
+        drawCityBackground(w, h, groundY);
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      drawBackground();
+
+      // blocos em cima
+      for (const b of blocks) {
+        const screenX = b.worldX - cameraX + canvas.width / 2;
+        const screenY = b.y;
+
+        ctx.fillStyle = b.color;
+        ctx.fillRect(screenX, screenY, b.width, b.height);
+        ctx.strokeStyle = "#000";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(screenX, screenY, b.width, b.height);
+
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 20px system-ui";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(b.word, screenX + b.width / 2, screenY + b.height / 2);
+      }
+
+      const playerScreenX = player.worldX - cameraX + canvas.width / 2;
+      drawPlayer(playerScreenX);
+    }
+  </script>
+</body>
+</html>
